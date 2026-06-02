@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 გამოიცანი ცხოველი!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            color: #6c3fc5;
+            margin-bottom: 10px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: #f0f0ff;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.8em;
+            color: #888;
+        }
+
+        .score-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #6c3fc5;
+        }
+
+        .animal-display {
+            font-size: 8em;
+            margin: 20px 0;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.3s;
+            filter: blur(0px);
+        }
+
+        .animal-display.hidden {
+            filter: blur(15px);
+        }
+
+        .animal-display:hover {
+            transform: scale(1.1);
+        }
+
+        .hint-box {
+            background: #fff9c4;
+            border: 3px solid #ffd54f;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .hint-box span {
+            font-size: 1.5em;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            background: #f0f0ff;
+            border-color: #6c3fc5;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #c8f7c5;
+            border-color: #2ecc71;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #ffd5d5;
+            border-color: #e74c3c;
+            animation: shake 0.5s;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .message-box {
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-box.success {
+            background: #c8f7c5;
+            color: #27ae60;
+        }
+
+        .message-box.error {
+            background: #ffd5d5;
+            color: #e74c3c;
+        }
+
+        .message-box.info {
+            background: #f0f0ff;
+            color: #6c3fc5;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #6c3fc5, #a855f7);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            font-family: inherit;
+            transition: transform 0.2s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hint-btn {
+            background: #ffd54f;
+            color: #333;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.2s;
+        }
+
+        .hint-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hint-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar {
+            background: #f0f0ff;
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #6c3fc5, #a855f7);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #ffd54f;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        /* Win Screen */
+        .win-screen {
+            display: none;
+        }
+
+        .win-screen.active {
+            display: block;
+        }
+
+        .game-screen.hidden {
+            display: none;
+        }
+
+        .win-emoji {
+            font-size: 5em;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stars {
+            font-size: 3em;
+            letter-spacing: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .game-title { font-size: 1.8em; }
+            .animal-display { font-size: 5em; }
+            .options-grid { grid-template-columns: 1fr 1fr; }
+            .option-btn { font-size: 1em; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+
+    <!-- მთავარი ეკრანი -->
+    <div class="game-screen" id="startScreen">
+        <div class="game-title">🐾 ცხოველების<br>მეგობარი!</div>
+        <br>
+        <p style="font-size: 1.2em; color: #666; margin: 20px 0;">
+            გამოიცანი ცხოველი და მოიგე ვარსკვლავები! ⭐
+        </p>
+        
+        <div style="font-size: 4em; margin: 20px 0;">
+            🐶 🐱 🐸 🦊 🐨
+        </div>
+
+        <p style="color: #888; margin: 20px 0;">აირჩიე სირთულე:</p>
+        
+        <button class="next-btn" onclick="startGame('easy')">
+            😊 მარტივი
+        </button>
+        <button class="next-btn" onclick="startGame('medium')">
+            🤔 საშუალო
+        </button>
+        <button class="next-btn" onclick="startGame('hard')">
+            🧠 რთული
+        </button>
+    </div>
+
+    <!-- თამაშის ეკრანი -->
+    <div class="game-screen hidden" id="gameScreen">
+        <div class="game-title" style="font-size: 1.8em; animation: none;">
+            🐾 გამოიცანი!
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">⭐ ქულები</div>
+                <div class="score-value" id="scoreDisplay">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">❤️ სიცოცხლე</div>
+                <div class="score-value" id="livesDisplay">3</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">📋 კითხვა</div>
+                <div class="score-value" id="questionDisplay">1/10</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="level-badge" id="levelBadge">😊 მარტივი</div>
+
+        <!-- ცხოველის emoji -->
+        <div>
+            <div class="animal-display hidden" id="animalEmoji">🐶</div>
+        </div>
+
+        <!-- მინიშნება -->
+        <div class="hint-box" id="hintBox">
+            <span>💡</span> მინიშნება: ...
+        </div>
+
+        <!-- პასუხის ვარიანტები -->
+        <div class="options-grid" id="optionsGrid">
+            <!-- ღილაკები დინამიურად -->
+        </div>
+
+        <!-- შეტყობინება -->
+        <div class="message-box info" id="messageBox">
+            🤔 გამოიცანი, ვინ ვარ?
+        </div>
+
+        <!-- ღილაკები -->
+        <div>
+            <button class="hint-btn" id="hintBtn" onclick="showHint()">
+                💡 მინიშნება (-5 ქულა)
+            </button>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">
+                შემდეგი ➡️
+            </button>
+        </div>
+    </div>
+
+    <!-- გამარჯვების ეკრანი -->
+    <div class="game-screen hidden" id="winScreen">
+        <div class="win-emoji">🏆</div>
+        <div class="game-title" style="animation: none;">
+            გამარჯვება!
+        </div>
+        <br>
+        <div class="stars" id="starsDisplay">⭐⭐⭐</div>
+        <br>
+        <p style="font-size: 1.5em; color: #666;">
+            შენი ქულა: <strong id="finalScore" style="color: #6c3fc5;">0</strong>
+        </p>
+        <p style="font-size: 1em; color: #888; margin: 10px 0;" id="finalMessage">
+            შესანიშნავი სამუშაო! 🎉
+        </p>
+        <br>
+        <div style="font-size: 3em; margin: 20px 0;" id="winAnimals">
+            🐶 🐱 🐸 🦊 🐨
+        </div>
+        <br>
+        <button class="next-btn" onclick="location.reload()">
+            🔄 ახალი თამაში
+        </button>
+    </div>
+
+    <!-- წაგების ეკრანი -->
+    <div class="game-screen hidden" id="loseScreen">
+        <div style="font-size: 5em;">😢</div>
+        <div class="game-title" style="animation: none; color: #e74c3c;">
+            სცადე კიდევ!
+        </div>
+        <br>
+        <p style="font-size: 1.3em; color: #666;">
+            შენი ქულა: <strong id="loseScore" style="color: #6c3fc5;">0</strong>
+        </p>
+        <p style="font-size: 1em; color: #888; margin: 10px 0;">
+            გაგრძელდი ვარჯიში და გახდები ჩემპიონი! 💪
+        </p>
+        <br>
+        <button class="next-btn" onclick="location.reload()">
+            🔄 ახელად სცადე
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // ============================================
+    // ცხოველების მონაცემები
+    // ============================================
+    
+    const animals = [
+        {
+            emoji: "🐶",
+            name: "ძაღლი",
+            hint: "ერთგული მეგობარი, კუდს ქნევს",
+            fact: "ძაღლს ყნოსვა ადამიანზე 10,000-ჯერ უკეთესია!"
+        },
+        {
+            emoji: "🐱",
+            name: "კატა",
+            hint: "მურ-მურს ამბობს, კარგად ჰყვარობს ძილი",
+            fact: "კატა დღის 16 საათამდე სძინავს!"
+        },
+        {
+            emoji: "🐸",
+            name: "ბაყაყი",
+            hint: "ბო-ბოს ამბობს, ახტება",
+            fact: "ბაყაყი შეუძლია სხეულზე 20-ჯერ მეტ სიმაღლეზე ახტეს!"
+        },
+        {
+            emoji: "🦊",
+            name: "მელა",
+            hint: "წითელი ბეწვი, ჭკვიანი ცხოველი",
+            fact: "მელა 40 სხვადასხვა ხმას გამოსცემს!"
+        },
+        {
+            emoji: "🐨",
+            name: "კოალა",
+            hint: "ევკალიპტის ფოთლებს ჭამს",
+            fact: "კოალა დღის 22 საათამდე სძინავს!"
+        },
+        {
+            emoji: "🦁",
+            name: "ლომი",
+            hint: "ჯუნგლების მეფე, ღრიალებს",
+            fact: "ლომის ღრიალი 8 კილომეტრიდან ისმის!"
+        },
+        {
+            emoji: "🐘",
+            name: "სპილო",
+            hint: "გრძელი ხოთბა, დიდი ყურები",
+            fact: "სპილო ადამიანივით ტირის!"
+        },
+        {
+            emoji: "🦒",
+            name: "ჟირაფი",
+            hint: "ყველაზე გრძელი კისერი აქვს",
+            fact: "ჟირაფის კისერი 1.8 მეტრი სიგრძისაა!"
+        },
+        {
+            emoji: "🐧",
+            name: "პინგვინი",
+            hint: "შავ-თეთრი ფეხით დადის",
+            fact: "პინგვინები ყოველწლიურად ერთი პარტნიორისადმი ერთგულები არიან!"
+        },
+        {
+            emoji: "🦋",
+            name: "პეპელა",
+            hint: "ლამაზი ფრთები, ყვავილებს უყვარს",
+            fact: "პეპელა ფეხებით გემოს გრძნობს!"
+        },
+        {
+            emoji: "🐬",
+            name: "დელფინი",
+            hint: "ზღვაში ცხოვრობს, ძალიან ჭკვიანია",
+            fact: "დელფინი სარკეში საკუთარ თავს იცნობს!"
+        },
+        {
+            emoji: "🦅",
+            name: "არწივი",
+            hint: "ცაში ფრინავს, მახვილი მხედველობა",
+            fact: "არწივი 3 კილომეტრიდან ხედავს!"
+        },
+        {
+            emoji: "🐼",
+            name: "პანდა",
+            hint: "შავ-თეთრი, ბამბუკს ჭამს",
+            fact: "პანდა დღის 12 საათს ჭამაში ატარებს!"
+        },
+        {
+            emoji: "🦓",
+            name: "ზებრა",
+            hint: "შავ-თეთრი ზოლები",
+            fact: "ყველა ზებრას უნიკალური ზოლები აქვს!"
+        },
+        {
+            emoji: "🐙",
+            name: "რვაფეხა",
+            hint: "8 მხარი აქვს, ზღვაში ცხოვრობს",
+            fact: "რვაფეხას 3 გული და 9 ტვინი აქვს!"
+        }
+    ];
+
+    // ============================================
+    // თამაშის ლოგიკა
+    // ============================================
+
+    let gameState = {
+        score: 0,
+        lives: 3,
+        currentQuestion: 0,
+        totalQuestions: 10,
+        level: 'easy',
+        currentAnimal: null,
+        hintsUsed: 0,
+        hintUsedThisRound: false,
+        questionAnswered: false
+    };
+
+    let shuffledAnimals = [];
+
+    function startGame(level) {
+        gameState.level = level;
+        gameState.score = 0;
+        gameState.lives = level === 'easy' ? 5 : level === 'medium' ? 3 : 2;
+        gameState.currentQuestion = 0;
+        gameState.hintsUsed = 0;
+
+        // სივრცის არევა
+        shuffledAnimals = [...animals].sort(() => Math.random() - 0.5);
+
+        showScreen('gameScreen');
+        
+        const badges = {
+            easy: '😊 მარტივი',
+            medium: '🤔 საშუალო',
+            hard: '🧠 რთული'
+        };
+        document.getElementById('levelBadge').textContent = badges[level];
+        
+        updateScore();
+        loadQuestion();
+    }
+
+    function showScreen(screenId) {
+        const screens = ['startScreen', 'gameScreen', 'winScreen', 'loseScreen'];
+        screens.forEach(id => {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+        });
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function loadQuestion() {
+        if (gameState.currentQuestion >= gameState.totalQuestions) {
+            endGame(true);
+            return;
+        }
+
+        gameState.questionAnswered = false;
+        gameState.hintUsedThisRound = false;
+
+        const animal = shuffledAnimals[gameState.currentQuestion % shuffledAnimals.length];
+        gameState.currentAnimal = animal;
+
+        // ემოჯის ჩვენება (დაბინდული)
+        const emojiEl = document.getElementById('animalEmoji');
+        emojiEl.textContent = animal.emoji;
+        emojiEl.classList.add('hidden');
+
+        // მინიშნება
+        document.getElementById('hintBox').innerHTML = `<span>💡</span> მინიშნება: ???`;
+
+        // შეტყობინება
+        setMessage('🤔 გამოიცანი, ვინ ვარ?', 'info');
+
+        // ვარიანტების გენერაცია
+        generateOptions(animal);
+
+        // ღილაკების reset
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('hintBtn').disabled = false;
+
+        // პროგრესი
+        const progress = (gameState.currentQuestion / gameState.totalQuestions) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('questionDisplay').textContent = 
+            `${gameState.currentQuestion + 1}/${gameState.totalQuestions}`;
+    }
+
+    function generateOptions(correctAnimal) {
+        const grid = document.getElementById('optionsGrid');
+        grid.innerHTML = '';
+
+        // სწორი პასუხი + 3 არასწორი
+        let options = [correctAnimal.name];
+        const otherAnimals = animals.filter(a => a.name !== correctAnimal.name);
+        const shuffled = otherAnimals.sort(() => Math.random() - 0.5);
+        
+        const wrongCount = gameState.level === 'hard' ? 3 : 3;
+        for (let i = 0; i < wrongCount; i++) {
+            options.push(shuffled[i].name);
+        }
+
+        // ვარიანტების არევა
+        options = options.sort(() => Math.random() - 0.5);
+
+        options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = option;
+            btn.onclick = () => checkAnswer(option, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        if (gameState.questionAnswered) return;
+        gameState.questionAnswered = true;
+
+        const correct = gameState.currentAnimal.name;
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        // ყველა ღილაკი გამორთვა
+        allBtns.forEach(b => b.disabled = true);
+
+        // ემოჯის გამოჩენა
+        document.getElementById('animalEmoji').classList.remove('hidden');
+
+        if (selected === correct) {
+            // სწორი პასუხი
+            btn.classList.add('correct');
+            
+            let points = 10;
+            if (gameState.hintUsedThisRound) points = 5;
+            if (gameState.level === 'medium') points += 5;
+            if (gameState.level === 'hard') points += 10;
+            
+            gameState.score += points;
+            
+            setMessage(`✅ სწორია! +${points} ქულა 🎉`, 'success');
+            document.getElementById('hintBox').innerHTML = 
+                `<span>🎓</span> ${gameState.currentAnimal.fact}`;
+            
+        } else {
+            // არასწორი პასუხი
+            btn.classList.add('wrong');
+            gameState.lives--;
+            
+            // სწორი პასუხის მონიშვნა
+            allBtns.forEach(b => {
+                if (b.textContent === correct) b.classList.add('correct');
+            });
+            
+            setMessage(`❌ არასწორი! სწორი პასუხი: ${correct} 😅`, 'error');
+        }
+
+        updateScore();
+
+        // სიცოცხლის შემოწმება
+        if (gameState.lives <= 0) {
+            setTimeout(() => endGame(false), 2000);
+            return;
+        }
+
+        document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function showHint() {
+        if (gameState.hintUsedThisRound) return;
+        
+        gameState.hintUsedThisRound = true;
+        document.getElementById('hintBtn').disabled = true;
+        
+        const animal = gameState.currentAnimal;
+        document.getElementById('hintBox').innerHTML = 
+            `<span>💡</span> ${animal.hint}`;
+        
+        // ემოჯის ნახევრად გამჟღავნება
+        document.getElementById('animalEmoji').style.filter = 'blur(5px)';
+        
+        setMessage('💡 მინიშნება გამოჩნდა! (-5 ქულა პასუხის შემთხვევაში)', 'info');
+    }
+
+    function nextQuestion() {
+        gameState.currentQuestion++;
+        document.getElementById('animalEmoji').style.filter = '';
+        loadQuestion();
+    }
+
+    function updateScore() {
+        document.getElementById('scoreDisplay').textContent = gameState.score;
+        
+        const maxLives = gameState.level === 'easy' ? 5 : gameState.level === 'medium' ? 3 : 2;
+        let heartsText = '';
+        for (let i = 0; i < maxLives; i++) {
+            heartsText += i < gameState.lives ? '❤️' : '🖤';
+        }
+        document.getElementById('livesDisplay').textContent = heartsText;
+    }
+
+    function setMessage(text, type) {
+        const box = document.getElementById('messageBox');
+        box.textContent = text;
+        box.className = `message-box ${type}`;
+    }
+
+    function endGame(won) {
+        if (won) {
+            showScreen('winScreen');
+            document.getElementById('finalScore').textContent = gameState.score;
+            
+            // ვარსკვლავების გამოთვლა
+            let stars = '⭐⭐⭐';
+            let message = 'საოცარი! შენ ჩემპიონი ხარ! 🏆';
+            
+            if (gameState.score < 50) {
+                stars = '⭐';
+                message = 'სცადე კიდევ, გახდები ჩემპიონი! 💪';
+            } else if (gameState.score < 80) {
+                stars = '⭐⭐';
+                message = 'კარგი სამუშაო! გააგრძელე! 👏';
+            }
+            
+            document.getElementById('starsDisplay').textContent = stars;
+            document.getElementById('finalMessage').textContent = message;
+            
+        } else {
+            showScreen('loseScreen');
+            document.getElementById('loseScore').textContent = gameState.score;
+        }
+    }
+
+    // ============================================
+    // შემთხვევითი ცხოველის ანიმაცია - მთავარ ეკრანზე
+    // ============================================
+    const startAnimals = ['🐶', '🐱', '🐸', '🦊', '🐨', '🦁', '🐘', '🦒', '🐧', '🦋'];
+    let animalIndex = 0;
+    
+    setInterval(() => {
+        const el = document.querySelector('#startScreen div[style]');
+        // auto animation
+    }, 2000);
+
+</script>
+
+</body>
+</html>
